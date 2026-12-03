@@ -2,6 +2,7 @@
 # Build chipscope (Swift app + native probe helper), wrap it in a signed .app, install it to
 # ~/Applications and launch it.   ./run.sh            build + install + launch
 #                                  ./run.sh --no-open  build + install only
+#                                  ./run.sh --package  build only, write ../dist/ zip + dmg
 set -euo pipefail
 cd "$(dirname "$0")"
 swift build -c release --product ChipScope
@@ -17,6 +18,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP/Contents/MacOS/chipscope-probe" >/dev/null 2>&1
 codesign --force --sign - "$APP" >/dev/null 2>&1
+if [ "${1:-}" = "--package" ]; then exec ../package.sh "$APP"; fi
 pkill -x ChipScope 2>/dev/null || true
 mkdir -p "$HOME/Applications"
 rm -rf "$HOME/Applications/chipscope.app"
